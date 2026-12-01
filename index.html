@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dynavibe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Dynavibe Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: hangar reference used mid-balance-job
+   IDEA styled after the RPX GX product page Josh linked: black top bar, sky-and-runway hero, uppercase Josefin Sans, Lato text, charcoal panels
+   PICTURE quick start: the GX top face with the ports to use lit up, beside a spinner-side clock that places heavy spot and correction weight
+   COLOUR white / near-black ground, charcoal #333, sky blue hero, green #08a64b for "do this", red for limits
+   TYPE Josefin Sans 700 uppercase display + Lato
+   LAYOUT bar + short hero, then each tool: inputs left, live result right; phone stacks title, picture, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#18191b);--ink:light-dark(#252525,#ececec);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#dedede,#34363a);--panel:light-dark(#f3f3f3,#232528);--char:#333;--bar:#111;--go:light-dark(#078a3f,#2fd17a);--red:light-dark(#c4202f,#ff6d78);--steel:light-dark(#8b9096,#9aa0a6);--steel2:light-dark(#c3c7cb,#5d6268);--mark:light-dark(#fff2a8,#5a4d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Lato,system-ui,sans-serif;margin:0;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:11}
+.bar{background:var(--bar);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+.bar .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:52px}
+.brand{font:700 15px/1 "Josefin Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;padding-top:3px}
+nav{display:flex;flex-wrap:wrap;gap:0 2px;margin-left:auto}
+nav a{font:700 13px/1 Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#bbb;text-decoration:none;padding:19px 10px 17px;border-bottom:3px solid transparent}
+nav a:hover{color:#fff}
+nav a[aria-current=page]{color:#fff;border-bottom-color:#08a64b}
+.hero{position:relative;height:190px;overflow:hidden;color:#fff;background:#3b78c9}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font:700 clamp(30px,5vw,46px)/1.05 "Josefin Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0;text-shadow:0 1px 12px rgba(0,30,70,.35)}
+.hero p{margin:6px 0 0;font-size:16px;max-width:56ch;text-shadow:0 1px 8px rgba(0,30,70,.5)}
+.hero small{display:block;margin-top:6px;font-size:13px;opacity:.9}
+main{padding-block:30px 70px}
+h2{font:700 clamp(26px,3.4vw,34px)/1.1 "Josefin Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+h3{font:700 15px/1.3 Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--mute)}
+.lede{color:var(--mute);margin:0 0 22px;max-width:72ch}
+.two{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 4px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.field{flex:1 1 130px}
+input[type=number],input[type=search],select{font:16px Lato,sans-serif;width:100%;padding:10px 12px;border:1px solid var(--steel);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #08a64b;outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--steel);border-radius:999px;padding:7px 12px;font-size:15px;font-weight:400;cursor:pointer;background:var(--bg);user-select:none;margin:0}
+.chip input{margin:0;accent-color:#08a64b}
+.chip:has(input:checked){background:var(--char);color:#fff;border-color:var(--char)}
+button{font:700 13px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:12px 16px;border-radius:4px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+button:hover{border-color:var(--ink)}
+button.go{background:#08a64b;border-color:#08a64b;color:#fff}
+button.go:hover{background:#078a3f}
+.fig{position:relative;min-height:300px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:14px;color:var(--mute);margin:8px 2px 0}
+.big{font:700 clamp(44px,7vw,68px)/1 "Josefin Sans",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big small{font-size:.42em;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#results tbody tr{cursor:pointer}
+#results tbody tr:hover{background:var(--panel)}
+tr.sel{background:color-mix(in srgb,#08a64b 16%,transparent)!important}
+.est{display:inline-block;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-radius:3px;padding:1px 6px}
+.warn{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);padding:10px 14px;border-radius:0 4px 4px 0;margin:0 0 14px;font-size:15px}
+.okbox{border-left:4px solid var(--go);background:color-mix(in srgb,var(--go) 9%,transparent);padding:10px 14px;border-radius:0 4px 4px 0;margin:0 0 14px;font-size:15px}
+details{margin-top:24px;border:1px solid var(--line);border-radius:6px;padding:14px 18px}
+summary{cursor:pointer;font:700 14px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.wt td input{max-width:110px;padding:6px 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:26px}
+.card{border:1px solid var(--line);border-top:4px solid var(--char);border-radius:6px;padding:16px 18px 14px;background:var(--bg)}
+.card h4{font:700 20px/1.15 "Josefin Sans",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.card ol,.card ul{margin:0;padding-left:20px}
+.card li{margin-bottom:5px;font-size:15px}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+.ws{width:100%}
+.ws td{padding:9px 10px}
+.ws td:first-child{width:52%}
+.ws .eq td{font-weight:700}
+.ws .final td{font-weight:900;font-size:18px;border-bottom:none}
+.ws input{max-width:130px}
+.levels div{display:grid;grid-template-columns:7.5em 4em minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.levels b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.doc{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto;font-size:14px;border-right:1px solid var(--line);padding-right:12px}
+.toc button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 4px;min-height:0;font:400 14px/1.35 Lato,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.toc button.top{font-weight:700;margin-top:8px}
+.toc button:hover{color:var(--go)}
+.body section{margin-bottom:26px;scroll-margin-top:70px}
+.body h5{font:700 22px/1.2 "Josefin Sans",sans-serif;letter-spacing:.03em;margin:0 0 8px;text-transform:uppercase}
+.body h5.ch{font-size:28px;border-bottom:2px solid var(--char);padding-bottom:6px;margin-top:10px}
+.body p{margin:0 0 10px;max-width:75ch}
+.body pre{font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--panel);padding:10px 12px;border-radius:4px;overflow-x:auto;margin:0 0 10px}
+.body .note{border-left:4px solid var(--red);padding:6px 12px;margin:0 0 10px;max-width:75ch;background:color-mix(in srgb,var(--red) 6%,transparent)}
+.body .note b{color:var(--red);letter-spacing:.06em}
+mark{background:var(--mark);color:inherit;padding:0 1px}
+.docbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.docbar input{max-width:360px}
+.pdf{font-weight:700;color:var(--go)}
+.muted{color:var(--mute);font-size:14px}
+footer{background:var(--char);color:#ddd;font-size:14px;padding-block:22px}
+@media(max-width:900px){.two,.doc{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:220px;border-right:0;border-bottom:1px solid var(--line);padding-bottom:8px}}
+@media(max-width:700px){.halves{grid-template-columns:minmax(0,1fr)}nav{margin-left:0}nav a{padding:12px 8px 11px;font-size:12px}.hero{height:auto}.hero .wrap{padding-block:16px 26px}.hero h1{display:none}.hero p{font-size:14px;margin:0}.hero small{font-size:12px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.levels div{grid-template-columns:6.5em 3.4em minmax(0,1fr);font-size:14px}}
+</style>
+<style>html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+
+
+<div class="bar pad"><div class="wrap">
+  <div class="brand">Dynavibe Field Guide</div>
+  <nav id="nav">
+    <a href="#quick">Quick start</a>
+    <a href="#correction">Correction weight</a>
+    <a href="#hardware">Hardware finder</a>
+    <a href="#manual">GX manual</a>
+    <a href="#aces">ACES guide</a>
+  </nav>
+</div></div>
+
+<div class="hero">
+  <svg viewBox="0 0 1200 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e6cc2"/><stop offset=".75" stop-color="#9cc9ef"/></linearGradient>
+      <radialGradient id="sun" cx=".72" cy=".62" r=".35"><stop offset="0" stop-color="#fffbe8" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8b08a"/><stop offset="1" stop-color="#6f6f66"/></linearGradient>
+    </defs>
+    <rect width="1200" height="190" fill="url(#sky)"/>
+    <rect width="1200" height="190" fill="url(#sun)"/>
+    <path d="M0 150 L1200 142 L1200 190 L0 190Z" fill="url(#grd)"/>
+    <path d="M0 150 L1200 142 L1200 146 L0 154Z" fill="#8c8a6e" opacity=".6"/>
+    <path d="M420 190 L700 145 L760 145 L1200 190Z" fill="#8a8c8e" opacity=".55"/>
+    <g fill="none" stroke="#fff" stroke-width="3" opacity=".5">
+      <ellipse cx="1050" cy="112" rx="26" ry="64"/><ellipse cx="985" cy="110" rx="22" ry="56" opacity=".7"/><ellipse cx="925" cy="108" rx="18" ry="46" opacity=".5"/>
+    </g>
+    <path d="M1200 168 Q1080 118 940 158 L900 190 L1200 190Z" fill="#f4f6f8"/>
+    <path d="M1200 174 Q1070 136 930 168" fill="none" stroke="#1c2d5a" stroke-width="7"/>
+  </svg>
+  <div class="wrap pad">
+    <h1>Dynavibe Field Guide</h1>
+    <p>Quick start, permanent correction weights and hardware stacks for prop balancing with the DynaVibe GX.</p>
+    <small>Personal shop reference. Not affiliated with RPX Technologies. The manuals and the aircraft maintenance data govern.</small>
+  </div>
+</div>
+
+<main class="pad"><div class="wrap">
+
+<!-- QUICK START -->
+<section id="v-quick" hidden>
+  <h2>Quick start</h2>
+  <p class="lede">The setup details that are easy to forget between jobs, pulled from the GX manual and the ACES guide.</p>
+  <div class="halves">
+    <div>
+      <div class="fig" id="portFig" style="min-height:270px" aria-label="GX top face ports"><svg></svg></div>
+      <p class="figcap">Top face of the GX. Accelerometer cable marked “L” goes in the left port; the optical tach goes in the big round port. <span class="src">GX §4.1–4.4</span></p>
+    </div>
+    <div>
+      <div class="fig" id="clockFig" style="min-height:270px" aria-label="Spinner-side clock"><svg></svg></div>
+      <div class="row" style="margin-top:10px;align-items:end">
+        <div class="field" style="margin:0;flex:1 1 140px"><label for="phase">Phase angle shown (°)</label><input id="phase" type="number" min="0" max="359" value="268"></div>
+        <div class="field" style="margin:0;flex:2 1 220px"><label>Rotation seen from the spinner</label>
+          <div class="chips"><label class="chip"><input type="radio" name="rot" value="cw"> CW</label><label class="chip"><input type="radio" name="rot" value="ccw" checked> CCW</label></div></div>
+      </div>
+      <p class="figcap" id="clockCap"></p>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><h4>Rotation direction</h4><ul>
+      <li>Set CW or CCW <b>as seen from the spinner side</b>: standing in front of the prop looking back at the airplane, not the pilot’s view.</li>
+      <li>Whatever turns clockwise from the cockpit turns counter-clockwise from the spinner side, and the other way round.</li>
+      <li>In EZ Measure and AutoBalance, 0° is 12 o’clock and angles always count clockwise from the spinner side, with the tape lined up on the tach.</li>
+      <li>Measure mode is different: 0° is the accelerometer and angles count in the direction of rotation.</li></ul>
+      <div class="src">GX §5.2, §5.3, Troubleshooting</div></div>
+    <div class="card"><h4>Accelerometer</h4><ul>
+      <li>Plug the cable labelled <b>L</b> into the <b>left</b> port. Left is the primary channel for AutoBalance.</li>
+      <li>Mount on the front of the engine, as close to the front bearing as possible, vertical with the cable up.</li>
+      <li>Preference order: top of centerline (cable up), side of centerline (cable up), below centerline (cable down), stud pointing at the centerline (cable away).</li>
+      <li>Don’t mount in line with a cylinder. Keep the mount short and stiff (under 1″) with the axis pointing at the center of rotation.</li>
+      <li>Connector clear of the cowl and baffles; route wires at least 4″ from plug leads and radios.</li></ul>
+      <div class="src">GX §4.2, Troubleshooting · ACES p.4–5</div></div>
+    <div class="card"><h4>Optical tach and tape</h4><ul>
+      <li>Plugs into the large round port on top (the 4-pin tach/accessory port).</li>
+      <li>Mount rigidly on the engine or cowl 12–18″ behind the prop, at 12 o’clock if possible; at least 6″ from the tape.</li>
+      <li>Rotate a blade in front of the sensor, find where the red beam hits, and put about 2″ of reflective tape mid-chord there.</li>
+      <li>Home screen shows “Tach: Aligned” when it sees the tape. If you get “Check Tach”, use more tape or move wires away.</li>
+      <li><b>Remove the tape when done</b> to avoid corrosion under it.</li></ul>
+      <div class="src">GX §4.4, §4.8, §5.4 · ACES p.5</div></div>
+    <div class="card"><h4>Running AutoBalance</h4><ol>
+      <li>Power key on, <b>F4 Next</b> to the Home screen; check the clock and battery (two bars or more).</li>
+      <li>Remove old dynamic weights. <b>Never remove static weights.</b></li>
+      <li>Start AutoBalance and enter owner, engine and <b>horsepower</b> (horsepower sets the first trial weight).</li>
+      <li>Set blades, rotation, tach position, accelerometer position, number of weight locations and where #1 is.</li>
+      <li>Clear the area, start, warm up, run at low cruise RPM. When RPM is steady press <b>Average (F3)</b> and hold RPM while it grabs the spectrum.</li>
+      <li>Shut down and review. At target, press <b>Finished</b> then <b>Report (F4)</b>. Otherwise press <b>Adjust</b>.</li>
+      <li>Remove the trim weights, install the solution, weigh each bolt’s hardware as a set and enter the <b>actual</b> grams and bolt numbers.</li>
+      <li>New Run. Up to 8 runs. Solutions are <b>total</b> weight per bolt, not an increment.</li></ol>
+      <div class="src">GX §4.7, §4.8, §5.4</div></div>
+    <div class="card"><h4>Weight and hardware rules</h4><ul>
+      <li>Test weights: max <b>30 g on any one screw</b>; minimum #10 (10-32) screw with at least 3 full threads past the nut plate.</li>
+      <li>Permanent bolts #10 (3/16″) to 1/4″, self-locking nuts, aircraft hardware, stainless preferred.</li>
+      <li>Spinner screw weights and washers outside the spinner are <b>not</b> permanent installations.</li>
+      <li>Everything clears the cowl and engine by at least 0.25″. Max two holes for weights.</li>
+      <li>On a backing plate, put equal washers on both sides of the bulkhead. Drill undersize and ream to size.</li></ul>
+      <div class="src">ACES p.6, 8, 13–14 · <a href="#correction">limits by mount type</a></div></div>
+    <div class="card"><h4>Vibration targets</h4><div class="levels" id="levels"></div>
+      <div class="src">ACES p.7 · GX §5.4: 0.10 IPS is a reasonable goal, under 0.07 has diminishing returns.</div></div>
+    <div class="card"><h4>Before the run</h4><ul>
+      <li>Check ADs, look for a manufacturer balancing procedure (it takes precedence), inspect the blades.</li>
+      <li>No weights on a spinner or bulkhead with cracks, stop drills or welds.</li>
+      <li>Over 1.20 IPS: static balance first at a prop shop.</li>
+      <li>Chock, hard clean surface, nose into wind. Wind under 20 mph, gusts 5–7 mph, no crosswind or tailwind, away from obstructions.</li>
+      <li>Watch CHTs. Same RPM every run.</li></ul>
+      <div class="src">ACES p.2, 6, 17–18 · GX Troubleshooting</div></div>
+    <div class="card"><h4>When you’re done</h4><ul>
+      <li>Remove the reflective tape.</li>
+      <li>Placard on the prop: dynamically balanced and indexed to the crankshaft; index-mark visible engine and crank parts.</li>
+      <li>Logbook: date, engine hours, final IPS, weight locations in degrees from the index mark, signature and certificate number.</li>
+      <li>Drilling the bulkhead or adding hardware needs FAA Form 337 for return to service.</li>
+      <li>Pull the HTML report off the SD card with the unit off.</li></ul>
+      <div class="src">ACES p.5, 10 · GX §5.4</div></div>
+  </div>
+</section>
+
+<!-- CORRECTION -->
+<section id="v-correction" hidden>
+  <h2>Permanent correction weight</h2>
+  <p class="lede">The ACES worksheet (page 12): when the permanent weight sits at a smaller radius than the test weight, more weight is needed to make the same moment.</p>
+  <div class="two">
+    <form class="panel" id="cwForm" autocomplete="off">
+      <div class="field"><label for="dia">Diameter of spinner (in)</label><input id="dia" type="number" step="0.01" min="0" value="14"></div>
+      <p class="muted" style="margin:-8px 0 12px">Spinner screw to the opposite spinner screw.</p>
+      <div class="field"><label for="dist">Distance from test weight to permanent weight (in)</label><input id="dist" type="number" step="0.01" min="0" value="1.5"></div>
+      <p class="muted" style="margin:-8px 0 12px">Spinner edge in to the permanent hole.</p>
+      <div class="field"><label for="req">Required weight to balance (g)</label><input id="req" type="number" step="0.1" min="0" value="25"></div>
+      <div class="field"><label for="mount">Where the permanent weight goes</label>
+        <select id="mount">
+          <option value="flange">Inner or outer spinner bulkhead flange</option>
+          <option value="plate">Spinner bulkhead backing plate</option>
+          <option value="ring">Ring gear mounted spinner bulkhead</option>
+          <option value="gear">Starter ring gear</option>
+        </select></div>
+      <div class="field"><label for="holes">Holes used</label><select id="holes"><option value="1">1</option><option value="2">2</option></select></div>
+      <button type="button" class="go" id="toHw">Find hardware for this weight</button>
+    </form>
+    <div>
+      <div class="big" id="cwBig">31.8<small> g</small></div>
+      <p class="muted" id="cwSub" style="margin:4px 0 16px"></p>
+      <div id="cwFlags"></div>
+      <div class="scroll"><table class="ws" id="ws"></table></div>
+    </div>
+  </div>
+  <div class="halves" style="margin-top:30px">
+    <div class="panel">
+      <h3>Trial weight, if the balancer doesn’t compute it</h3>
+      <div class="row">
+        <div class="field"><label for="hp">Engine horsepower</label><input id="hp" type="number" min="0" value="180"></div>
+        <div class="field"><label for="ips">Initial IPS</label><input id="ips" type="number" step="0.01" min="0" value="0.45"></div>
+      </div>
+      <div class="big" style="font-size:40px" id="tw"></div>
+      <p class="muted" style="margin:6px 0 0">ACES p.6: Test weight = ((HP ÷ 10) + 30) × IPS. AutoBalance works this out from the horsepower you enter.</p>
+    </div>
+    <div class="panel">
+      <h3>Limits by mount type (ACES p.13–16)</h3>
+      <div class="scroll"><table id="limTable"></table></div>
+      <p class="muted" style="margin:8px 0 0">All at 2850 prop RPM max. Moment = grams × radius.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HARDWARE -->
+<section id="v-hardware" hidden>
+  <h2>Hardware finder</h2>
+  <p class="lede">Enter the weight you need and get AN3 / AN4 bolt, nut and washer stacks that land on it. Tap any row to draw that stack.</p>
+  <p class="warn"><b>Part weights are estimates</b> from nominal steel dimensions; neither manual lists them. Weigh your own hardware and enter it under “Hardware weights” below (saved in this browser). The GX manual says to weigh each bolt’s set on the scale and enter the actual number.</p>
+  <div class="two">
+    <form class="panel" id="hwForm" autocomplete="off">
+      <div class="row">
+        <div class="field"><label for="target">Target weight (g)</label><input id="target" type="number" step="0.1" min="0" value="31.8"></div>
+        <div class="field"><label for="tol">Tolerance ± (g)</label><input id="tol" type="number" step="0.1" min="0" value="0.5"></div>
+      </div>
+      <div class="field"><label>Bolt size</label><div class="chips">
+        <label class="chip"><input type="checkbox" id="sz3" checked> AN3 (#10-32)</label>
+        <label class="chip"><input type="checkbox" id="sz4" checked> AN4 (1/4-28)</label></div></div>
+      <div class="field"><label>Nut</label><div class="chips">
+        <label class="chip"><input type="checkbox" id="nAN363" checked> AN363</label>
+        <label class="chip"><input type="checkbox" id="nMS" checked> MS21042</label>
+        <label class="chip"><input type="checkbox" id="nAN365"> AN365</label></div></div>
+      <div class="field"><label>Washers</label><div class="chips">
+        <label class="chip"><input type="checkbox" id="wStd" checked> AN960</label>
+        <label class="chip"><input type="checkbox" id="wL" checked> AN960 L (thin)</label>
+        <label class="chip"><input type="checkbox" id="wBig" checked> AN970 fender</label></div></div>
+      <div class="row">
+        <div class="field"><label for="maxW">Max washers</label><input id="maxW" type="number" min="0" max="12" step="1" value="6"></div>
+        <div class="field"><label for="dashMin">Bolt dash, from–to</label>
+          <div class="row" style="gap:6px;flex-wrap:nowrap"><input id="dashMin" type="number" min="3" max="20" value="4" aria-label="Shortest dash"><input id="dashMax" type="number" min="3" max="20" value="12" aria-label="Longest dash"></div></div>
+      </div>
+      <p class="muted" style="margin:0">ACES common parts: AN363-1032 / -428 and MS21042L4 nuts, AN4-7A to -15A bolts, AN960-10 / -416 and AN970-3 / -4 washers. Fender washers may need shearing to clear the bulkhead radius.</p>
+    </form>
+    <div>
+      <div class="row" style="align-items:stretch;gap:16px">
+        <div class="fig" id="stackFig" style="flex:1 1 240px;min-height:290px" aria-label="Selected hardware stack"><svg></svg></div>
+        <div id="readout" style="flex:1 1 220px;display:flex;flex-direction:column;justify-content:center;gap:4px"></div>
+      </div>
+      <div class="scroll" style="margin-top:16px"><table id="results"></table></div>
+    </div>
+  </div>
+  <details>
+    <summary>Hardware weights (grams)</summary>
+    <p class="muted">Edit any value to match your scale. Bolt weight = head + dash number × per-dash. <button type="button" id="resetW">Reset to estimates</button></p>
+    <div class="scroll"><table class="wt" id="wtTable"></table></div>
+  </details>
+</section>
+
+<!-- MANUALS -->
+<section id="v-manual" hidden>
+  <h2>DynaVibe GX manual</h2>
+  <p class="lede">Full text of the GX Series User Manual, software 1.17 (March 2026). Screenshots and diagrams are in the original PDF.</p>
+  <div class="docbar"><input type="search" id="gxQ" placeholder="Search the manual" aria-label="Search the GX manual"><a class="pdf" href="dynavibe-gx-manual.pdf" target="_blank" rel="noopener">Open original PDF</a><span class="muted">Source: RPX Technologies, <a href="https://www.rpxtech.com">rpxtech.com</a></span><span class="muted" id="gxN"></span></div>
+  <div class="doc"><div class="toc" id="gxToc"></div><div class="body" id="gxBody"><p class="muted">Loading…</p></div></div>
+</section>
+
+<section id="v-aces" hidden>
+  <h2>ACES guide to propeller balancing</h2>
+  <p class="lede">ACES Systems 1000-OM-01 rev 2.0. Hole locations, mount limits, hardware and the permanent weight worksheet. Figures are in the original PDF.</p>
+  <div class="docbar"><input type="search" id="acQ" placeholder="Search the guide" aria-label="Search the ACES guide"><a class="pdf" href="aces-prop-balancing-guide.pdf" target="_blank" rel="noopener">Open original PDF</a><span class="muted">Source: ACES Systems</span><span class="muted" id="acN"></span></div>
+  <div class="doc"><div class="toc" id="acToc"></div><div class="body" id="acBody"><p class="muted">Loading…</p></div></div>
+</section>
+
+</div></main>
+<footer class="pad"><div class="wrap">Dynavibe Field Guide · personal reference built from the DynaVibe GX manual (RPX Technologies) and the ACES Systems balancing guide. Always follow the aircraft, engine and propeller manufacturers’ data.</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OZ = 28.3495;
+
+/* ---------- quick start ---------- */
+const LEVELS = [["Danger",1.25,"Remove the prop and static balance it."],["Very rough",1.00,"Can be dynamically balanced but takes a lot of weight; static balance recommended."],["Rough",0.50,"Definitely needs dynamic balance."],["Slightly rough",0.25,"Balancing improves comfort."],["Fair",0.15,"Maximum acceptable after balancing."],["Good",0.07,"Not felt by pilot or passengers."]];
+$("levels").innerHTML = LEVELS.map(([n,v,t])=>`<div><span>${n}</span><b>${v.toFixed(2)}</b><span>${t}</span></div>`).join("");
+
+const portFig = $("portFig"), portSvg = portFig.querySelector("svg");
+function drawPorts(){
+  const W = portFig.clientWidth, H = portFig.clientHeight; if(W<60||H<60) return;
+  const uw = Math.min(W-40, 460), ux = (W-uw)/2, uy = H*0.36, uh = H*0.44;
+  const k = uw/460;
+  const t = (x,y,s,a="middle",c="var(--ink)",w=700) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="${w}" fill="${c}" font-family="Lato,sans-serif">${s}</text>`;
+  let s = `<rect x="${ux}" y="${uy}" width="${uw}" height="${uh}" rx="${22*k}" fill="#2b2d30"/><rect x="${ux+8}" y="${uy+8}" width="${uw-16}" height="${uh*0.38}" rx="${14*k}" fill="#3a3d41"/>`;
+  const py = uy + uh*0.27;
+  const ports = [
+    {x:ux+70*k,r:15*k,lab:"L",name:"Accel left",go:true},
+    {x:ux+125*k,r:15*k,lab:"R",name:"Accel right",go:false},
+    {x:ux+210*k,slot:true,name:"SD card",go:false},
+    {x:ux+310*k,r:24*k,lab:"",name:"Optical tach",go:true},
+    {x:ux+400*k,usb:true,name:"USB (factory)",go:false}];
+  ports.forEach((p,i)=>{
+    const col = p.go ? "#08a64b" : "#7d8288";
+    if(p.slot) s += `<rect x="${p.x-26*k}" y="${py-5*k}" width="${52*k}" height="${10*k}" rx="2" fill="#111"/>`;
+    else if(p.usb) s += `<rect x="${p.x-12*k}" y="${py-6*k}" width="${24*k}" height="${12*k}" rx="2" fill="#111"/>`;
+    else s += `<circle cx="${p.x}" cy="${py}" r="${p.r}" fill="#111" stroke="${col}" stroke-width="${p.go?4:2}"/><circle cx="${p.x}" cy="${py}" r="${p.r*0.45}" fill="#555"/>`;
+    const ly = (i%2===0) ? uy-30 : uy-12;
+    s += `<line x1="${p.x}" y1="${py-(p.r||7)}" x2="${p.x}" y2="${ly+5}" stroke="${col}" stroke-width="1.5"/>`;
+    s += t(p.x, ly, p.name, "middle", p.go?"var(--go)":"var(--mute)", p.go?900:400);
+  });
+  s += t(ux+70*k, py+38*k, "L", "middle", "#fff");
+  s += t(ux+125*k, py+38*k, "R", "middle", "#bbb");
+  s += `<rect x="${ux+uw*0.3}" y="${uy+uh*0.55}" width="${uw*0.4}" height="${uh*0.3}" rx="4" fill="#9fae9a" opacity=".9"/>`;
+  s += t(W/2, uy+uh+26, "Top face, display toward you", "middle", "var(--mute)", 400);
+  portSvg.innerHTML = s;
+}
+const clockFig = $("clockFig"), clockSvg = clockFig.querySelector("svg");
+function drawClock(){
+  const W = clockFig.clientWidth, H = clockFig.clientHeight; if(W<60||H<60) return;
+  const ph = ((+$("phase").value||0)%360+360)%360, add = (ph+180)%360;
+  const cw = document.querySelector('input[name=rot]:checked').value==="cw";
+  const cx = W/2, cy = H/2+6, R = Math.min(W,H)/2-40;
+  const pt = (a,r) => [cx + r*Math.sin(a*Math.PI/180), cy - r*Math.cos(a*Math.PI/180)];
+  const lab = (x,y,t,c,a="middle") => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="700" fill="${c}" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px" font-family="Lato,sans-serif">${t}</text>`;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--bg)" stroke="var(--steel2)" stroke-width="2"/>`;
+  for(let a=0;a<360;a+=30){const [x1,y1]=pt(a,R-8),[x2,y2]=pt(a,R);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--steel)" stroke-width="2"/>`;}
+  [[0,"0°"],[90,"90°"],[180,"180°"],[270,"270°"]].forEach(([a,t])=>{const [x,y]=pt(a,R+16);s+=lab(x,y+5,t,"var(--mute)");});
+  // spinner
+  s += `<circle cx="${cx}" cy="${cy}" r="${R*0.22}" fill="#3a3d41"/>`;
+  // rotation arrow
+  const r2 = R*0.42, a0 = cw?-50:50, a1 = cw?50:-50;
+  const [sx,sy]=pt(a0,r2),[ex,ey]=pt(a1,r2);
+  s += `<path d="M${sx} ${sy} A${r2} ${r2} 0 0 ${cw?1:0} ${ex} ${ey}" fill="none" stroke="var(--mute)" stroke-width="3" marker-end="url(#ah)"/>`;
+  s = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>` + s;
+  s += lab(cx, cy-r2-8, cw?"CW":"CCW", "var(--mute)");
+  // heavy and add
+  const [hx,hy]=pt(ph,R*0.78), [gx,gy]=pt(add,R*0.78);
+  s += `<line x1="${hx}" y1="${hy}" x2="${gx}" y2="${gy}" stroke="var(--steel2)" stroke-dasharray="4 4"/>`;
+  s += `<circle cx="${hx}" cy="${hy}" r="10" fill="var(--red)"/><circle cx="${gx}" cy="${gy}" r="10" fill="#08a64b"/>`;
+  const side = (x)=> x>cx ? "start":"end", off=(x)=> x>cx?16:-16;
+  s += lab(hx+off(hx), hy+5, `Heavy ${ph}°`, "var(--red)", side(hx));
+  s += lab(gx+off(gx), gy+5, `Add ${add}°`, "var(--go)", side(gx));
+  s += lab(14, 22, "Spinner side, tape on tach", "var(--mute)", "start");
+  clockSvg.innerHTML = s;
+  const clock = Math.round(add/30)||12;
+  $("clockCap").innerHTML = `EZ Measure reports the heavy spot; weight goes 180° opposite: <b>${add}°</b>, about <b>${clock} o’clock</b>. AutoBalance gives the bolt numbers and grams directly. <span class="src">GX §5.3</span>`;
+}
+$("phase").addEventListener("input",drawClock);
+document.querySelectorAll('input[name=rot]').forEach(r=>r.addEventListener("change",drawClock));
+
+/* ---------- correction weight ---------- */
+const MOUNTS = {
+  flange:{name:"Bulkhead flange",rpm:2850,thick:"0.040″",maxR:6.75,perBolt:200,total:400},
+  plate:{name:"Backing plate",rpm:2850,thick:"0.040″",maxR:5.00,perBolt:90,total:180},
+  ring:{name:"Ring gear mounted bulkhead",rpm:2850,thick:"0.030″",maxR:6.75,perBolt:175,total:350},
+  gear:{name:"Starter ring gear",rpm:null,thick:"",maxR:null,perBolt:null,total:null}
+};
+$("limTable").innerHTML = `<thead><tr><th>Mount</th><th class="n">Max radius</th><th class="n">Per bolt</th><th class="n">Total</th><th class="n">Min thick</th></tr></thead><tbody>${
+  Object.values(MOUNTS).map(m=>`<tr><td>${m.name}</td><td class="n">${m.maxR?m.maxR.toFixed(2)+"″":"–"}</td><td class="n">${m.perBolt?m.perBolt+" g·in":"–"}</td><td class="n">${m.total?m.total+" g·in":"–"}</td><td class="n">${m.thick||"–"}</td></tr>`).join("")}</tbody>`;
+let permW = 0;
+function calcCW(){
+  const D = +$("dia").value||0, d = +$("dist").value||0, w = +$("req").value||0;
+  const R = D/2, Rp = R-d, eff = w*R, Wp = Rp>0 ? eff/Rp : NaN;
+  const m = MOUNTS[$("mount").value], holes = +$("holes").value;
+  permW = Wp;
+  const f = (x,n=1)=> isFinite(x)? x.toFixed(n) : "–";
+  $("ws").innerHTML = `<thead><tr><th>Operation</th><th class="n">ACES example</th><th class="n">Your figures</th></tr></thead><tbody>
+    <tr><td>Diameter of spinner</td><td class="n">14.0″</td><td class="n">${f(D,2)}″</td></tr>
+    <tr><td>Divide by 2</td><td class="n">÷ 2</td><td class="n">÷ 2</td></tr>
+    <tr class="eq"><td>Equals radius of spinner</td><td class="n">= 7.0″</td><td class="n">= ${f(R,2)}″</td></tr>
+    <tr><td>Minus distance from test weight to permanent weight</td><td class="n">− 1.5″</td><td class="n">− ${f(d,2)}″</td></tr>
+    <tr class="eq"><td>Equals permanent weight radius</td><td class="n">= 5.5″</td><td class="n">= ${f(Rp,2)}″</td></tr>
+    <tr><td>Required weight to balance</td><td class="n">25.0 g</td><td class="n">${f(w)} g</td></tr>
+    <tr><td>Times radius of spinner</td><td class="n">× 7.0″</td><td class="n">× ${f(R,2)}″</td></tr>
+    <tr class="eq"><td>Equals net effect</td><td class="n">= 175 g·in</td><td class="n">= ${f(eff)} g·in</td></tr>
+    <tr><td>Divided by permanent weight radius</td><td class="n">÷ 5.5″</td><td class="n">÷ ${f(Rp,2)}″</td></tr>
+    <tr class="final"><td>Equals permanent weight</td><td class="n">= 31.8 g</td><td class="n">= ${f(Wp)} g</td></tr></tbody>`;
+  $("cwBig").innerHTML = `${f(Wp)}<small> g</small>`;
+  $("cwSub").textContent = isFinite(Wp) ? `${(Wp/OZ).toFixed(2)} oz at a ${f(Rp,2)}″ radius · moment ${f(eff)} g·in` : "Permanent radius must be greater than zero.";
+  const flags = [];
+  if(!(Rp>0)) flags.push(["warn","The distance in from the edge is larger than the spinner radius."]);
+  if(m.maxR && Rp>m.maxR) flags.push(["warn",`Permanent radius ${f(Rp,2)}″ is beyond the ${m.maxR.toFixed(2)}″ max radius for a ${m.name.toLowerCase()}.`]);
+  if(m.perBolt && isFinite(eff)){
+    const perBolt = eff/holes;
+    if(perBolt>m.perBolt) flags.push(["warn",`${f(perBolt)} g·in per bolt is over the ${m.perBolt} g·in limit for a ${m.name.toLowerCase()}${holes===1?". Two holes is the maximum.":"."}`]);
+    if(eff>m.total) flags.push(["warn",`${f(eff)} g·in total is over the ${m.total} g·in total limit.`]);
+    if(perBolt<=m.perBolt && eff<=m.total && Rp>0 && Rp<=m.maxR) flags.push(["okbox",`Within ACES limits for a ${m.name.toLowerCase()}: ${f(perBolt)} of ${m.perBolt} g·in per bolt, ${f(eff)} of ${m.total} g·in total.`]);
+  }
+  if($("mount").value==="plate") flags.push(["okbox","Backing plate: put equal washers on each side of the bulkhead."]);
+  if($("mount").value==="gear") flags.push(["okbox","Ring gear: only equally spaced unoccupied holes, bolts from the engine side, no washers under the bolt head. Not on bulkhead-retaining bolts. Long-spacer Lycoming installs may not respond; use the bulkhead."]);
+  $("cwFlags").innerHTML = flags.map(([c,t])=>`<p class="${c}">${t}</p>`).join("");
+}
+$("cwForm").addEventListener("input",calcCW);
+$("cwForm").addEventListener("submit",e=>e.preventDefault());
+$("toHw").addEventListener("click",()=>{ if(isFinite(permW)){ const h=+$("holes").value; $("target").value=(permW/h).toFixed(1); solve(); } location.hash="hardware"; });
+function calcTW(){ const hp=+$("hp").value||0, ips=+$("ips").value||0; $("tw").innerHTML = `${((hp/10+30)*ips).toFixed(1)}<small> g</small>`; }
+["hp","ips"].forEach(i=>$(i).addEventListener("input",calcTW));
+
+/* ---------- hardware finder ---------- */
+const DEFAULTS = {
+  bolt:{AN3:{head:2.2,perDash:0.46},AN4:{head:3.7,perDash:0.79}},
+  nut:{"AN363-1032":1.7,"AN363-428":3.3,"MS21042L3":0.9,"MS21042L4":1.7,"AN365-1032":1.5,"AN365-428":3.0},
+  washer:{"AN960-10":0.96,"AN960-10L":0.49,"AN970-3":4.6,"AN960-416":1.56,"AN960-416L":0.79,"AN970-4":5.9}
+};
+const THICK = {"AN960-10":0.063,"AN960-10L":0.032,"AN970-3":0.063,"AN960-416":0.063,"AN960-416L":0.032,"AN970-4":0.063};
+const SIZE = {
+  AN3:{nuts:{AN363:"AN363-1032",MS:"MS21042L3",AN365:"AN365-1032"},w:{std:"AN960-10",L:"AN960-10L",big:"AN970-3"},dia:0.19,head:0.141,hex:0.43},
+  AN4:{nuts:{AN363:"AN363-428",MS:"MS21042L4",AN365:"AN365-428"},w:{std:"AN960-416",L:"AN960-416L",big:"AN970-4"},dia:0.25,head:0.172,hex:0.5}
+};
+let W = load(), picked = 0, list = [];
+function load(){
+  try{const s=JSON.parse(localStorage.getItem("dv-hw-weights-2"));if(s&&s.bolt&&s.nut&&s.washer)return s;}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function save(){try{localStorage.setItem("dv-hw-weights-2",JSON.stringify(W));}catch(e){}}
+const g1 = x => x.toFixed(1);
+function solve(){
+  const T = +$("target").value||0, tol = Math.max(0,+$("tol").value||0);
+  const maxW = Math.max(0,Math.min(12,Math.round(+$("maxW").value||0)));
+  const dMin = Math.max(3,Math.round(+$("dashMin").value||3)), dMax = Math.min(20,Math.max(dMin,Math.round(+$("dashMax").value||dMin)));
+  const sizes = [$("sz3").checked&&"AN3",$("sz4").checked&&"AN4"].filter(Boolean);
+  const nutK = [$("nAN363").checked&&"AN363",$("nMS").checked&&"MS",$("nAN365").checked&&"AN365"].filter(Boolean);
+  const wK = [$("wStd").checked&&"std",$("wL").checked&&"L",$("wBig").checked&&"big"].filter(Boolean);
+  const out = [];
+  for(const s of sizes){
+    const b = W.bolt[s], wn = wK.map(k=>SIZE[s].w[k]), counts = [];
+    (function rec(i,left,acc){ if(i===wn.length){counts.push(acc.slice());return;} for(let c=0;c<=left;c++){acc.push(c);rec(i+1,left-c,acc);acc.pop();} })(0,maxW,[]);
+    for(let d=dMin; d<=dMax; d++){
+      const bw = b.head + d*b.perDash;
+      for(const nk of nutK){
+        const nut = SIZE[s].nuts[nk], nw = W.nut[nut];
+        for(const c of counts){
+          let ww=0, th=0, n=0;
+          c.forEach((k,i)=>{ww+=k*W.washer[wn[i]];th+=k*THICK[wn[i]];n+=k;});
+          const tot = bw+nw+ww;
+          out.push({s,bolt:`${s}-${d}A`,dash:d,nut,washers:c.map((k,i)=>[wn[i],k]).filter(x=>x[1]>0),n,th,tot,err:tot-T});
+        }
+      }
+    }
+  }
+  out.sort((a,b)=>Math.abs(a.err)-Math.abs(b.err)||(a.n-b.n)||(a.dash-b.dash));
+  const hits = out.filter(r=>Math.abs(r.err)<=tol+1e-9);
+  const seen = new Set(), uniq = [];
+  for(const r of (hits.length?hits:out)){const k=r.bolt+r.nut+JSON.stringify(r.washers);if(!seen.has(k)){seen.add(k);uniq.push(r);}if(uniq.length>=(hits.length?15:6))break;}
+  list = uniq; picked = 0; render();
+}
+const parts = r => `${r.bolt} + ${r.nut}${r.washers.length?" + "+r.washers.map(([n,k])=>`${k}× ${n}`).join(", "):""}`;
+function render(){
+  const T = +$("target").value||0, tol = Math.max(0,+$("tol").value||0);
+  const nHits = list.filter(r=>Math.abs(r.err)<=tol+1e-9).length;
+  if(!list.length){ $("results").innerHTML = `<tbody><tr><td>Pick at least one bolt size and nut.</td></tr></tbody>`; $("readout").innerHTML=""; drawStack(); return; }
+  const head = nHits ? `${nHits} stack${nHits===1?"":"s"} within ±${g1(tol)} g` : `Nothing within ±${g1(tol)} g. Closest stacks:`;
+  $("results").innerHTML = `<caption style="text-align:left;font-weight:700;padding-bottom:6px">${head}</caption>
+  <thead><tr><th>Parts</th><th class="n">Weight</th><th class="n">Off by</th><th class="n">Washers</th></tr></thead>
+  <tbody>${list.map((r,i)=>`<tr data-i="${i}" class="${i===picked?"sel":""}"><td>${parts(r)}</td><td class="n">${g1(r.tot)} g</td><td class="n">${r.err>=0?"+":""}${r.err.toFixed(2)}</td><td class="n">${r.th.toFixed(3)}″</td></tr>`).join("")}</tbody>`;
+  const r = list[picked], ok = Math.abs(r.err)<=tol+1e-9;
+  $("readout").innerHTML = `<div class="big">${g1(r.tot)}<small> g</small></div>
+    <div class="muted">${(r.tot/OZ).toFixed(3)} oz · target ${g1(T)} g</div>
+    <div style="font-weight:700;color:${ok?"var(--go)":"var(--red)"}">${r.err>=0?"+":""}${r.err.toFixed(2)} g ${ok?"within tolerance":"outside tolerance"}</div>
+    <div style="font:700 19px/1.25 'Josefin Sans',sans-serif;margin-top:8px">${parts(r)}</div>
+    <div class="muted">${r.n} washer${r.n===1?"":"s"}, ${r.th.toFixed(3)}″ stack <span class="est">estimate</span></div>
+    ${r.tot>30?`<div class="muted" style="color:var(--red)">Over 30 g: ACES max for one screw when used as a test weight.</div>`:""}`;
+  drawStack();
+}
+const stackFig = $("stackFig"), stackSvg = stackFig.querySelector("svg");
+function drawStack(){
+  const Wd = stackFig.clientWidth, H = stackFig.clientHeight, r = list[picked];
+  if(!r||Wd<60||H<60){if(!r)stackSvg.innerHTML="";return;}
+  const S = SIZE[r.s], items = [];
+  r.washers.forEach(([n,k])=>{for(let i=0;i<k;i++)items.push(n);});
+  const od = n => n.startsWith("AN970") ? (r.s==="AN3"?0.875:1.0) : (r.s==="AN3"?0.438:0.562);
+  const nutH = r.nut.startsWith("MS") ? (r.s==="AN3"?0.17:0.23) : (r.s==="AN3"?0.23:0.29);
+  const flange = 0.06, stack = flange + items.reduce((a,n)=>a+THICK[n],0);
+  const len = Math.max(r.dash/8, stack+nutH+0.06), totalH = S.head + len;
+  const sc = Math.min((H-50)/totalH, (Wd-120)/1.05), cx = Wd*0.42, y0 = (H-totalH*sc)/2;
+  const box = (y,w,h,fill,ex="") => `<rect x="${cx-w*sc/2}" y="${y}" width="${w*sc}" height="${Math.max(1.5,h*sc)}" fill="${fill}" ${ex}/>`;
+  let s = `<rect x="${cx-S.dia*sc/2}" y="${y0+S.head*sc}" width="${S.dia*sc}" height="${len*sc}" fill="var(--steel)"/>`, y = y0;
+  s += box(y,S.hex,S.head,"var(--steel)",'rx="2"'); const headY=y; y += S.head*sc;
+  s += box(y,1.05,flange,"#08a64b",'opacity=".55"'); const flY=y; y += flange*sc;
+  const wTop = y;
+  items.forEach(n=>{ s += box(y,od(n),THICK[n],"var(--steel2)",'stroke="var(--panel)" stroke-width="1"'); y += THICK[n]*sc; });
+  s += box(y,S.hex,nutH,"var(--steel)",'rx="2"'); const nutY=y;
+  const lab = (yy,t) => `<text x="${Wd-10}" y="${yy}" text-anchor="end" font-size="14" fill="var(--mute)" font-family="Lato,sans-serif" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${t}</text>`;
+  s += lab(headY+S.head*sc/2+5, r.bolt) + lab(flY+flange*sc/2+5,"bulkhead") + lab(nutY+nutH*sc/2+5, r.nut);
+  if(items.length) s += lab((wTop+nutY)/2+5, `${items.length} washer${items.length>1?"s":""}`);
+  stackSvg.innerHTML = s;
+}
+$("results").addEventListener("click",e=>{ const tr=e.target.closest("tr[data-i]"); if(!tr)return; picked=+tr.dataset.i; render(); });
+$("hwForm").addEventListener("input", solve);
+$("hwForm").addEventListener("submit", e=>e.preventDefault());
+function wtTable(){
+  const rows = ["AN3","AN4"].map(s=>`<tr><td>${s} bolt head</td><td><input type="number" step="0.01" data-k="bolt.${s}.head" value="${W.bolt[s].head}" aria-label="${s} head"></td><td>${s} per dash</td><td><input type="number" step="0.01" data-k="bolt.${s}.perDash" value="${W.bolt[s].perDash}" aria-label="${s} per dash"></td></tr>`);
+  const pairs = [...Object.keys(W.nut).map(k=>["nut",k]),...Object.keys(W.washer).map(k=>["washer",k])];
+  for(let i=0;i<pairs.length;i+=2){
+    const c = p => p?`<td>${p[1]}</td><td><input type="number" step="0.01" data-k="${p[0]}.${p[1]}" value="${W[p[0]][p[1]]}" aria-label="${p[1]}"></td>`:"<td></td><td></td>";
+    rows.push(`<tr>${c(pairs[i])}${c(pairs[i+1])}</tr>`);
+  }
+  $("wtTable").innerHTML = `<tbody>${rows.join("")}</tbody>`;
+}
+$("wtTable").addEventListener("input",e=>{
+  const k=e.target.dataset.k; if(!k)return; const p=k.split("."), v=parseFloat(e.target.value); if(!isFinite(v))return;
+  let o=W; for(let i=0;i<p.length-1;i++)o=o[p[i]]; o[p[p.length-1]]=v; save(); solve();
+});
+$("resetW").addEventListener("click",()=>{W=JSON.parse(JSON.stringify(DEFAULTS));save();wtTable();solve();});
+
+/* ---------- manuals ---------- */
+const docs = {gx:{url:"gx.json",q:"gxQ",toc:"gxToc",body:"gxBody",n:"gxN"},ac:{url:"aces.json",q:"acQ",toc:"acToc",body:"acBody",n:"acN"}};
+function hl(text,q){ const e=esc(text); if(!q)return e; const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"); return e.replace(re,m=>`<mark>${m}</mark>`); }
+function renderDoc(key){
+  const d = docs[key]; if(!d.data) return;
+  const q = $(d.q).value.trim(), ql = q.toLowerCase();
+  const secs = d.data.map((s,i)=>({...s,i})).filter(s=>!ql || (s.h+" "+s.b.map(b=>b.x).join(" ")).toLowerCase().includes(ql));
+  $(d.n).textContent = q ? `${secs.length} section${secs.length===1?"":"s"} match` : "";
+  $(d.toc).innerHTML = secs.map(s=>`<button type="button" data-s="${key}-${s.i}" class="${/^\d+$/.test(s.n)?"top":""}">${esc((s.n?s.n+"  ":"")+s.h)}</button>`).join("");
+  $(d.body).innerHTML = secs.length ? secs.map(s=>`<section id="${key}-${s.i}"><h5 class="${/^\d+$/.test(s.n)?"ch":""}">${esc((s.n?s.n+" ":"")+s.h)}</h5>${
+    s.b.map(b=> b.t==="pre"?`<pre>${hl(b.x,q)}</pre>` : b.t==="note"?`<div class="note"><b>${esc(b.k)}</b> ${hl(b.x,q)}</div>` : `<p>${hl(b.x,q)}</p>`).join("")}</section>`).join("") : `<p class="muted">No matches.</p>`;
+}
+Object.entries(docs).forEach(([key,d])=>{
+  if(!$(d.q)) return;
+  $(d.q).addEventListener("input",()=>renderDoc(key));
+  $(d.toc).addEventListener("click",e=>{const b=e.target.closest("button[data-s]"); if(b){const t=document.getElementById(b.dataset.s); if(t)t.scrollIntoView({behavior:"smooth",block:"start"});}});
+});
+function loadDoc(key){
+  const d = docs[key]; if(!$(d.body)||d.data||d.loading) return; d.loading = true;
+  fetch(d.url).then(r=>r.json()).then(j=>{d.data=j;renderDoc(key);}).catch(()=>{ $(d.body).innerHTML = `<p class="warn">Couldn’t load the manual text. The original PDF link above still works.</p>`; });
+}
+
+/* ---------- routing ---------- */
+const views = ["quick","correction","hardware","manual","aces"];
+function route(){
+  const h = location.hash.slice(1), v = views.includes(h) ? h : "quick";
+  views.forEach(x=>{ $("v-"+x).hidden = x!==v; });
+  document.querySelectorAll("#nav a").forEach(a=>{ if(a.getAttribute("href")==="#"+v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(v==="quick"){drawPorts();drawClock();}
+  if(v==="hardware") drawStack();
+  if(v==="manual") loadDoc("gx");
+  if(v==="aces") loadDoc("ac");
+}
+addEventListener("hashchange",()=>{route();scrollTo(0,0);});
+const ro = new ResizeObserver(()=>{ if(!$("v-quick").hidden){drawPorts();drawClock();} if(!$("v-hardware").hidden) drawStack(); });
+[portFig,clockFig,stackFig].forEach(f=>ro.observe(f));
+wtTable(); calcCW(); calcTW(); solve(); route();
+}
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
