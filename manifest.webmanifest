@@ -1,10 +1,10 @@
 {
-  "name": "Dynavibe Field Guide",
-  "short_name": "Dynavibe",
+  "name": "Blade Balancer",
+  "short_name": "Blade Balancer",
   "start_url": "./#quick",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111111",
+  "background_color": "#13243a",
   "theme_color": "#111111",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
